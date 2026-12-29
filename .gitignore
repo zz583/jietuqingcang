@@ -2,3 +2,5 @@
 *.zip
 android/out/
 android/obj/
+private/
+android/assets/art/

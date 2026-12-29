@@ -20,6 +20,8 @@
 FW=/绝对路径/15.jar FW29=/绝对路径/10.jar KEY=/绝对路径/signing-key.jks KEY_PASS=密码 bash android/build.sh
 ```
 
+- 想换成自己的插画：建一个文件夹，放 `assets/art/{shot,pic,vid,eat,done}.jpg` 和（可选）`res/` 里的图标，
+  打包时加 `OVERLAY=文件夹路径`。应用发现有插画就会启用，没有就用小猫版。别人的作品不要提交到仓库。
 - 签名钥匙不在仓库里，在作者自己保存的 `截图清仓-备份.zip` 中。必须用同一把，新版才能覆盖安装。
 - 每次发版把 `AndroidManifest.xml` 里的 `versionCode` 加 1。
 - `localStorage` 里的 `keep`、`bin`、`gone` 是用户的记录，改版要保持兼容。

@@ -8,11 +8,13 @@ import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Size;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
@@ -38,7 +40,11 @@ public class MainActivity extends Activity {
     private boolean fellBack;
 
     private byte[] page() throws IOException {
-        InputStream in = getAssets().open("index.html");
+        return asset("index.html");
+    }
+
+    private byte[] asset(String name) throws IOException {
+        InputStream in = getAssets().open(name);
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] b = new byte[16384];
@@ -70,6 +76,7 @@ public class MainActivity extends Activity {
                 String path = r.getUrl().toString().startsWith(BASE) ? r.getUrl().getPath() : "";
                 try {
                     if ("/".equals(path)) return reply("text/html", page());
+                    if (path.matches("/art/[a-z]+\\.jpg")) return reply("image/jpeg", asset(path.substring(1)));
                     if ("/list".equals(path)) return reply("application/json", list().getBytes("UTF-8"));
                     if (path.startsWith("/thumb/")) return reply("image/jpeg", thumb(path.substring(7)));
                     if (path.startsWith("/full/")) {
@@ -228,6 +235,20 @@ public class MainActivity extends Activity {
                 public void run() {
                     String p = Build.VERSION.SDK_INT < 33 ? Manifest.permission.READ_EXTERNAL_STORAGE : "android.permission.READ_MEDIA_IMAGES";
                     requestPermissions(Build.VERSION.SDK_INT < 33 ? new String[]{p} : new String[]{p, "android.permission.READ_MEDIA_VIDEO"}, PHOTOS);
+                }
+            });
+        }
+
+        /** 让状态栏跟着页面顶部的颜色走 */
+        @JavascriptInterface
+        public void tint(final String color, final boolean darkIcons) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    getWindow().setStatusBarColor(Color.parseColor(color));
+                    View v = getWindow().getDecorView();
+                    int f = v.getSystemUiVisibility();
+                    v.setSystemUiVisibility(darkIcons ? f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
                 }
             });
         }
