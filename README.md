@@ -5,6 +5,7 @@
 - 截图、图片：分堆后一页页看，**只点想留的**，其余放进待扔箱
 - 视频：从大到小排，**点想扔的**，没点的不动
 - 一键挑出一年前的购物、短视频、游戏类截图；聊天、付款、短信、车票和认不出来源的不动
+- **重要截图提醒**：在手机上认出图里的字，转账、证件、车票、票据、病历、密码这类先拦下来给你看；文字不保存、不上传。会有漏掉的，不能全靠它
 - 只移进系统回收站，30 天内可以找回；相机照片不能整堆扔，收藏过的不会出现
 
 安装包在 `release/`，图片教程在 `docs/tutorial.png`。
@@ -17,11 +18,15 @@
   `org.robolectric:android-all` 两个版本：`15-robolectric-14663667-2`（FW）、`10-robolectric-5803371`（FW29）
 
 ```
+bash android/fetch-ocr.sh   # 只需一次：下载认字引擎和模型
 FW=/绝对路径/15.jar FW29=/绝对路径/10.jar KEY=/绝对路径/signing-key.jks KEY_PASS=密码 bash android/build.sh
 ```
 
-- 想换成自己的插画：建一个文件夹，放 `assets/art/{shot,pic,vid,eat,done}.jpg` 和（可选）`res/` 里的图标，
+- 想换成自己的插画：建一个文件夹，放 `assets/art/{shot,pic,vid,eat,done}.jpg`、
+  三张很小的模糊背景 `{shot,pic,vid}-b.jpg` 和（可选）`res/` 里的图标，
   打包时加 `OVERLAY=文件夹路径`。应用发现有插画就会启用，没有就用小猫版。别人的作品不要提交到仓库。
 - 签名钥匙不在仓库里，在作者自己保存的 `截图清仓-备份.zip` 中。必须用同一把，新版才能覆盖安装。
 - 每次发版把 `AndroidManifest.xml` 里的 `versionCode` 加 1。
-- `localStorage` 里的 `keep`、`bin`、`gone` 是用户的记录，改版要保持兼容。
+- 认字在 `Reader.java`，判断哪类重要在页面里的 `RULES`。引擎 ONNX Runtime（MIT），模型 PP-OCRv4（Apache-2.0）。
+- 手机上滑动太卡时页面会自动关掉玻璃特效（`lite`）。
+- `localStorage` 里的 `keep`、`bin`、`gone`、`seen`（每张图认出的类别）是用户的记录，改版要保持兼容。

@@ -1,0 +1,2 @@
+认字引擎：ONNX Runtime 1.20.0，Copyright (c) Microsoft Corporation，MIT License
+认字模型：PP-OCRv4，PaddlePaddle Authors，经 RapidOCR 转换，Apache License 2.0

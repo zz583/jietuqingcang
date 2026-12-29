@@ -9,12 +9,17 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.ImageDecoder;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
 import android.provider.MediaStore;
 import android.util.Size;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
@@ -30,6 +35,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /** 外壳：列出图片、提供缩略图，并请系统把选中的图片移进回收站。应用没有联网权限。 */
@@ -38,6 +45,10 @@ public class MainActivity extends Activity {
     private static final int PHOTOS = 1, TRASH = 2;
     private WebView web;
     private boolean fellBack;
+    private volatile String insets = "28,0";
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /** 只在 worker 线程里用 */
+    private Reader reader;
 
     private byte[] page() throws IOException {
         return asset("index.html");
@@ -76,7 +87,7 @@ public class MainActivity extends Activity {
                 String path = r.getUrl().toString().startsWith(BASE) ? r.getUrl().getPath() : "";
                 try {
                     if ("/".equals(path)) return reply("text/html", page());
-                    if (path.matches("/art/[a-z]+\\.jpg")) return reply("image/jpeg", asset(path.substring(1)));
+                    if (path.matches("/art/[a-z-]+\\.jpg")) return reply("image/jpeg", asset(path.substring(1)));
                     if ("/list".equals(path)) return reply("application/json", list().getBytes("UTF-8"));
                     if (path.startsWith("/thumb/")) return reply("image/jpeg", thumb(path.substring(7)));
                     if (path.startsWith("/full/")) {
@@ -103,8 +114,21 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        // 让内容避开状态栏、导航栏和键盘
-        web.setFitsSystemWindows(true);
+        // 画面铺满整个屏幕，状态栏和导航栏的高度告诉页面，由页面自己避开
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarContrastEnforced(false);
+        web.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets w) {
+                Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                float d = getResources().getDisplayMetrics().density;
+                insets = Math.round(i.top / d) + "," + Math.round(i.bottom / d);
+                js("window.onInsets&&onInsets('" + insets + "')");
+                return WindowInsets.CONSUMED;
+            }
+        });
         setContentView(web);
         web.loadUrl(BASE);
     }
@@ -168,6 +192,34 @@ public class MainActivity extends Activity {
         return out.toByteArray();
     }
 
+    /** 认出图片里的字。短边缩到 640，太长的截图分段看，最多四段。 */
+    private String readText(String id) throws Exception {
+        Bitmap m = ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), uri(id)), new ImageDecoder.OnHeaderDecodedListener() {
+            @Override
+            public void onHeaderDecoded(ImageDecoder d, ImageDecoder.ImageInfo info, ImageDecoder.Source s) {
+                int w = info.getSize().getWidth(), h = info.getSize().getHeight();
+                float k = Math.min(1, 640f / Math.min(w, h));
+                k = Math.min(k, 8000f / Math.max(w, h));
+                d.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+                d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            }
+        });
+        try {
+            int w = m.getWidth(), h = m.getHeight(), step = 1600;
+            StringBuilder out = new StringBuilder();
+            for (int y = 0, n = 0; y < h && n < 4; y += step - 80, n++) {
+                int part = Math.min(step, h - y);
+                if (n > 0 && part <= 80) break;
+                int[] px = new int[w * part];
+                m.getPixels(px, 0, w, 0, y, w, part);
+                out.append(reader.read(px, w, part));
+            }
+            return out.toString();
+        } finally {
+            m.recycle();
+        }
+    }
+
     private void js(final String code) {
         web.post(new Runnable() {
             @Override
@@ -215,6 +267,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        worker.shutdownNow();
         web.destroy();
         super.onDestroy();
     }
@@ -239,16 +292,68 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** 让状态栏跟着页面顶部的颜色走 */
+        /** 状态栏图标用深色还是浅色 */
         @JavascriptInterface
-        public void tint(final String color, final boolean darkIcons) {
+        public void tint(final boolean darkIcons) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    getWindow().setStatusBarColor(Color.parseColor(color));
                     View v = getWindow().getDecorView();
-                    int f = v.getSystemUiVisibility();
-                    v.setSystemUiVisibility(darkIcons ? f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+                    int f = v.getSystemUiVisibility(), light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    v.setSystemUiVisibility(darkIcons ? f | light : f & ~light);
+                }
+            });
+        }
+
+        /** "上,下"：状态栏和导航栏的高度 */
+        @JavascriptInterface
+        public String insets() {
+            return insets;
+        }
+
+        /** 找重要截图时不让屏幕熄灭 */
+        @JavascriptInterface
+        public void awake(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        /** 安装包里有没有带识别模型 */
+        @JavascriptInterface
+        public boolean canRead() {
+            try {
+                return getAssets().list("ocr").length == 2;
+            } catch (IOException e) {
+                return false;
+            }
+        }
+
+        /** 认字，结果通过 onRead(编号, 文字) 返回。文字为 null 是这张没看清，为 false 是这台手机用不了。 */
+        @JavascriptInterface
+        public void read(final String id) {
+            worker.execute(new Runnable() {
+                @Override
+                public void run() {
+                    String out;
+                    try {
+                        if (reader == null) {
+                            Process.setThreadPriority(5);
+                            reader = new Reader(asset("ocr/det.onnx"), asset("ocr/rec.onnx"), 2);
+                        }
+                        try {
+                            out = JSONObject.quote(readText(id));
+                        } catch (Exception | OutOfMemoryError e) {
+                            out = "null";
+                        }
+                    } catch (Throwable e) {
+                        out = "false";
+                    }
+                    js("window.onRead&&onRead(" + JSONObject.quote(id) + "," + out + ")");
                 }
             });
         }
