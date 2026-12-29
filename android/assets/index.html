@@ -23,6 +23,7 @@ p,h1,h2{margin:0}[hidden]{display:none!important}
 .pill{flex:none;font-style:normal;font-weight:700;font-size:15px;border-radius:22px;padding:0 16px;min-height:44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,226,112,.98),rgba(255,204,48,.94));color:var(--ink);box-shadow:var(--edge),0 3px 10px rgba(120,84,0,.2)}.pill.w{background:rgba(255,255,255,.62)}
 .go{background:linear-gradient(160deg,#ee6550,#cf3a25);color:#fff;font-weight:700;border-radius:26px;min-height:48px;padding:0 22px;margin-left:auto;white-space:nowrap;box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.6),inset -1px -1px 1px -.5px rgba(255,255,255,.35),0 4px 14px rgba(150,30,16,.3)}
 .go.ok{background:linear-gradient(160deg,#3f86ee,#1d5cc8);box-shadow:var(--edge),0 4px 14px rgba(20,60,150,.3)}
+#p-n{font-size:15px;line-height:1.35;padding-right:12px}.bar .go{flex:none}
 /* 首页 */
 .hd{position:relative;height:300px;padding:calc(var(--t) + 14px) 22px 18px;display:flex;flex-direction:column;justify-content:flex-end}.art .hd{height:calc(37vh + 40px);min-height:300px}
 h1{font-size:17px;font-weight:700;position:absolute;left:22px;top:calc(var(--t) + 14px)}
@@ -204,7 +205,7 @@ function home(){skin();
   const G=groups(),panel=(name,l)=>{if(name){const h=document.createElement('div'),a=document.createElement('h2'),c=document.createElement('span');h.className='sec';a.textContent=name;c.textContent=fmt(l.reduce((s,o)=>s+o.l.length,0))+' 张';h.append(a,c);P.appendChild(h)}const g=document.createElement('div');g.className='g'+(gi<4?' rise':'');g.style.animationDelay=gi++*60+'ms';l.forEach(o=>g.appendChild(row(o)));P.appendChild(g)};
   if(mode==='year'){if(G.length)panel('',G)}else{const by=new Map();G.forEach(o=>{const c=CAT.get(o.g)||'其他';if(!by.has(c))by.set(c,[]);by.get(c).push(o)});const tot=l=>l.reduce((s,o)=>s+o.l.length,0);[...by].sort((a,b)=>(a[0]==='其他')-(b[0]==='其他')||tot(b[1])-tot(a[1])).forEach(e=>panel(e[0],e[1]))}
   if(!r.length){P.innerHTML='<div class="done g"><img src="'+(art?'/art/done.jpg':'')+'" alt=""><svg aria-hidden="true"><use href="#cat2"/></svg><b>这里都清完了，小猫吃饱了</b></div>'}
-  bar();const q=scope==='shot'?oldOnes().length:0;$('quick').hidden=!q;$('q-s').textContent=fmt(q)+' 张，都超过一年了';finder();show('home')}
+  bar();const q=scope==='shot'?oldOnes().length:0;$('quick').hidden=!q;$('q-s').textContent=fmt(q)+' 张，都超过一年';finder();show('home')}
 /* 一键挑旧截图：只挑认得出来源的；聊天、付款、短信、车票和认不出来的一律不动 */
 const SAFE=['微信','企业微信','QQ','钉钉','飞书','短信','支付宝','铁路12306','携程','设置'],EASY=new Set(Object.keys(APPS).map(k=>APPS[k]).filter(n=>SAFE.indexOf(n)<0));
 const oldOnes=()=>rest().filter(x=>EASY.has(x.s)&&x.t<Date.now()-31536e6);
@@ -259,7 +260,7 @@ function nextPage(){const l=inPile(),rv=pile===REVIEW;if(!l.length){toast(rv?'�
   const G=$('grid');G.classList.remove('out');G.textContent='';page.forEach((x,i)=>{const e=document.createElement('button'),m=document.createElement('img');m.alt='';if(tagOf(x)){keepNow.add(x.k);e.classList.add('k');e.dataset.tag=tagOf(x)}x.ok=false;m.onload=()=>x.ok=true;m.onerror=()=>{if(!keepNow.has(x.k)){keepNow.add(x.k);e.classList.add('k');e.setAttribute('aria-pressed','true');count()}}; /* 看不到内容的先留着 */m.src=img(x);e.setAttribute('aria-label','第 '+(i+1)+' 张');e.setAttribute('aria-pressed',keepNow.has(x.k));e.style.animationDelay=(i>>2)*28+'ms';e.appendChild(m);let h=0,big=false;
     e.onpointerdown=()=>{big=false;h=setTimeout(()=>{big=true;$('zoom').firstChild.src=img(x,true);$('zoom').classList.add('on')},420)};e.onpointerup=e.onpointercancel=e.onpointerleave=()=>clearTimeout(h);e.oncontextmenu=v=>v.preventDefault();
     e.onclick=()=>{if(moving)return;if(big){big=false;return}const on=!keepNow.has(x.k);on?keepNow.add(x.k):keepNow.delete(x.k);e.classList.toggle('k',on);e.setAttribute('aria-pressed',on);count()};G.appendChild(e)});$('b-all').hidden=rv||l.some(x=>x.c==='pic'&&x.s==='相机拍的');count();show('pile');$('bg').lastChild.style.opacity=art?1:0;if(N&&N.tint)N.tint(true);shownAt=performance.now();$('b-undo').hidden=true;count()}
-function count(){const t=page.length-keepNow.size;$('p-n').textContent='留 '+keepNow.size+' 张（长按可放大）';$('b-next').classList.toggle('ok',!seen()||!t);$('b-next').textContent=!seen()?'往下看完这页':t?'其余 '+t+' 张不要':pile===REVIEW?'这些都留着':'全留，下一页'}
+function count(){const t=page.length-keepNow.size;$('p-n').textContent='留 '+keepNow.size+' 张，长按放大';$('b-next').classList.toggle('ok',!seen()||!t);$('b-next').textContent=!seen()?'往下看完这页':t?'其余 '+t+' 张不要':pile===REVIEW?'这些都留着':'全留，下一页'}
 const seen=()=>$('grid').getBoundingClientRect().bottom<=innerHeight-$('bar-pile').offsetHeight+24;
 addEventListener('scroll',()=>{if(pile)count()},{passive:true});
 $('b-next').onclick=()=>{if(moving||performance.now()-shownAt<700)return;if(!seen()){scrollBy({top:innerHeight*.62,behavior:'smooth'});return}
