@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
 import android.provider.MediaStore;
+import android.util.LruCache;
 import android.util.Size;
 import android.view.View;
 import android.view.WindowInsets;
@@ -35,8 +36,11 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 import org.json.JSONObject;
 
 /** 外壳：列出图片、提供缩略图，并请系统把选中的图片移进回收站。应用没有联网权限。 */
@@ -46,8 +50,12 @@ public class MainActivity extends Activity {
     private WebView web;
     private boolean fellBack;
     private volatile String insets = "28,0";
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    /** 只在 worker 线程里用 */
+    /** 同时认几张图：留一半核心给界面 */
+    private static final int LANES = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
+    private final ExecutorService worker = Executors.newFixedThreadPool(LANES);
+    private final ExecutorService thumbs = Executors.newFixedThreadPool(3);
+    /** 最近用过的缩略图，每张约 20 KB */
+    private final LruCache<String, FutureTask<byte[]>> recent = new LruCache<String, FutureTask<byte[]>>(500);
     private Reader reader;
 
     private byte[] page() throws IOException {
@@ -184,12 +192,44 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** 缩略图几张同时准备，准备过的直接用 */
+    private FutureTask<byte[]> prepare(final String id) {
+        synchronized (recent) {
+            FutureTask<byte[]> t = recent.get(id);
+            if (t == null) {
+                t = new FutureTask<byte[]>(new Callable<byte[]>() {
+                    @Override
+                    public byte[] call() throws Exception {
+                        return makeThumb(id);
+                    }
+                });
+                recent.put(id, t);
+                thumbs.execute(t);
+            }
+            return t;
+        }
+    }
+
     private byte[] thumb(String id) throws IOException {
+        try {
+            return prepare(id).get();
+        } catch (ExecutionException | InterruptedException e) {
+            recent.remove(id);
+            throw new IOException(e);
+        }
+    }
+
+    private byte[] makeThumb(String id) throws IOException {
         Bitmap m = getContentResolver().loadThumbnail(uri(id), new Size(320, 320), null);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         m.compress(Bitmap.CompressFormat.JPEG, 80, out);
         m.recycle();
         return out.toByteArray();
+    }
+
+    private synchronized Reader reader() throws Exception {
+        if (reader == null) reader = new Reader(asset("ocr/det.onnx"), asset("ocr/rec.onnx"), 1);
+        return reader;
     }
 
     /** 认出图片里的字。短边缩到 640，太长的截图分段看，最多四段。 */
@@ -212,7 +252,7 @@ public class MainActivity extends Activity {
                 if (n > 0 && part <= 80) break;
                 int[] px = new int[w * part];
                 m.getPixels(px, 0, w, 0, y, w, part);
-                out.append(reader.read(px, w, part));
+                out.append(reader().read(px, w, part));
             }
             return out.toString();
         } finally {
@@ -268,6 +308,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         worker.shutdownNow();
+        thumbs.shutdownNow();
         web.destroy();
         super.onDestroy();
     }
@@ -323,6 +364,18 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface
+        public int lanes() {
+            return LANES;
+        }
+
+        /** 提前准备这些缩略图 */
+        @JavascriptInterface
+        public void warm(String ids) {
+            if (ids.length() == 0) return;
+            for (String id : ids.split(",")) prepare(id);
+        }
+
         /** 安装包里有没有带识别模型 */
         @JavascriptInterface
         public boolean canRead() {
@@ -341,10 +394,8 @@ public class MainActivity extends Activity {
                 public void run() {
                     String out;
                     try {
-                        if (reader == null) {
-                            Process.setThreadPriority(5);
-                            reader = new Reader(asset("ocr/det.onnx"), asset("ocr/rec.onnx"), 2);
-                        }
+                        Process.setThreadPriority(5);
+                        reader();
                         try {
                             out = JSONObject.quote(readText(id));
                         } catch (Exception | OutOfMemoryError e) {

@@ -138,8 +138,10 @@ let eatT=0;function eat(n,what){if(calm)return;const E=$('eat');E.querySelectorA
 $('eat').onclick=()=>$('eat').classList.remove('on');
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3000)};
 const APPS={'com.tencent.mm':'微信','com.tencent.mobileqq':'QQ','com.taobao.taobao':'淘宝','com.tmall.wireless':'天猫','com.jingdong.app.mall':'京东','com.xunmeng.pinduoduo':'拼多多','com.ss.android.ugc.aweme':'抖音','com.ss.android.ugc.aweme.lite':'抖音极速版','com.smile.gifmaker':'快手','com.kuaishou.nebula':'快手极速版','com.xingin.xhs':'小红书','tv.danmaku.bili':'哔哩哔哩','com.sina.weibo':'微博','com.zhihu.android':'知乎','com.eg.android.AlipayGphone':'支付宝','com.sankuai.meituan':'美团','com.sankuai.meituan.takeoutnew':'美团外卖','me.ele':'饿了么','com.autonavi.minimap':'高德地图','com.baidu.BaiduMap':'百度地图','com.MobileTicket':'铁路12306','ctrip.android.view':'携程','com.sdu.didi.psnger':'滴滴出行','com.miHoYo.Yuanshen':'原神','com.miHoYo.hkrpg':'崩坏：星穹铁道','com.tencent.tmgp.sgame':'王者荣耀','com.tencent.tmgp.pubgmhd':'和平精英','com.hypergryph.arknights':'明日方舟','com.kurogame.mingchao':'鸣潮','com.netease.cloudmusic':'网易云音乐','com.tencent.qqmusic':'QQ音乐','com.taobao.idlefish':'闲鱼','com.baidu.searchbox':'百度','com.tencent.mtt':'QQ浏览器','com.tencent.wework':'企业微信','com.alibaba.android.rimet':'钉钉','com.ss.android.lark':'飞书','com.ss.android.article.news':'今日头条','com.miui.home':'桌面','com.huawei.android.launcher':'桌面','com.android.chrome':'Chrome','com.android.mms':'短信','com.android.settings':'设置','com.android.systemui':'锁屏和通知栏'};
+/* OPPO、一加、realme 写的是包名的 md5，这里存前 10 位（加新应用时要一起补） */
+const HASH={'e39d2c7de1':'微信','9d26c6446f':'QQ','090d9ae461':'淘宝','0b73e2d394':'天猫','4fbb30eb7b':'京东','e41039de8e':'拼多多','2332cb9b27':'抖音','bf947da166':'抖音极速版','73230ea9d8':'快手','40d30947b3':'快手极速版','a2db1b9502':'小红书','149003a2d4':'哔哩哔哩','6b26a6c56e':'微博','d138286dbd':'知乎','3915bacb93':'支付宝','860bc48c3a':'美团','b84839d832':'美团外卖','a173b17484':'饿了么','ca6ee20236':'高德地图','d240acb2e9':'百度地图','8c62b8ae0c':'铁路12306','8137db6492':'携程','462e28f583':'滴滴出行','c3b306ceee':'原神','589d4bb4f1':'崩坏：星穹铁道','a42e838599':'王者荣耀','3d819ca0aa':'和平精英','e24760d1d0':'明日方舟','0122f42af1':'鸣潮','25d38497d7':'网易云音乐','fa622cc5ea':'QQ音乐','0dff84d2da':'闲鱼','f873a713f3':'百度','5b19eeae75':'QQ浏览器','5b9ffa3eca':'企业微信','6483dd1576':'钉钉','31f8a70043':'飞书','a3aef48b92':'今日头条','c0410cf710':'桌面','6a95807dd8':'桌面','40deb401b9':'Chrome','cf3cf72bd8':'短信','fc704e6b13':'设置','49b3d7ede8':'锁屏和通知栏','99c04817c0':'相册','92b64b2a7a':'桌面','b783bf3442':'桌面','3f76808b89':'桌面'};
 /* 不少手机会把当时打开的应用写进截图文件名 */
-function source(n){const b=n.replace(/\.\w{3,4}$/,'');let m=b.match(/[_-]([A-Za-z]\w*(?:\.\w+)+)$/);if(m)return APPS[m[1]]||m[1];
+function source(n){const b=n.replace(/\.\w{3,4}$/,'');let m=b.match(/_([0-9a-f]{32})$/);if(m)return HASH[m[1].slice(0,10)]||'认不出的应用';m=b.match(/[_-]([A-Za-z]\w*(?:\.\w+)+)$/);if(m)return APPS[m[1]]||m[1];
   m=b.match(/^Screenshot_\d{8}[_-]\d{6}_(.+)$/);if(m&&!/^\d+$/.test(m[1]))return m[1];return ''}
 /* 其他图片按所在文件夹分堆 */
 const DIRS={screenrecorder:'录屏',screenrecords:'录屏',screenrecord:'录屏','screen recordings':'录屏',movies:'影片文件夹',camera:'相机拍的',weixin:'微信保存的',wechat:'微信保存的',micromsg:'微信保存的',qq_images:'QQ保存的',tencent:'QQ保存的',download:'下载的',downloads:'下载的',pictures:'图片文件夹',dcim:'相机拍的','100andro':'相机拍的',taobao:'淘宝保存的',weibo:'微博保存的',xhs:'小红书保存的',bili:'哔哩哔哩保存的'};
@@ -157,7 +159,7 @@ const lensed=new Map();function lens(e){const w=e.offsetWidth,h=e.offsetHeight;i
   e.style.backdropFilter='url(#'+id+') saturate(1.6)'}
 const lenses=()=>requestAnimationFrame(()=>{if(!document.body.classList.contains('lite'))[$('scope'),$('bar-home').firstChild,$('bar-pile').firstChild].forEach(lens)});addEventListener('resize',lenses);
 /* 往上滑时背景变柔；如果这台手机滑起来卡，就自动关掉玻璃特效 */
-let slow=0,lastF=0,ticking=false;function glide(t){ticking=false;$('bg').lastChild.style.opacity=art?Math.min(1,scrollY/260):0;if(lastF&&t-lastF<200&&!calm){slow=Math.max(0,slow+(t-lastF>34?1:-.5));if(slow>14)document.body.classList.add('lite')}lastF=t}
+let slow=0,lastF=0,ticking=false;const soften=()=>{$('bg').lastChild.style.opacity=!art?0:pile?1:Math.min(1,scrollY/260)};function glide(t){ticking=false;soften();if(lastF&&t-lastF<200&&!calm){slow=Math.max(0,slow+(t-lastF>34?1:-.5));if(slow>14)document.body.classList.add('lite')}lastF=t}
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(glide)}},{passive:true});
 let all=[],byKey=new Map(),mode='app',scope='shot',pile=null,page=[],keepNow=new Set(),busy=false,partial=false;
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
@@ -189,12 +191,12 @@ async function start(){
   $('sub').textContent='正在数图片…';show('home');
   try{await load();home()}catch(e){$('num').textContent='';$('sub').textContent='读取相册失败，关掉应用再打开试试'}
 }
-const CATS=[['聊天',['微信','QQ','企业微信','钉钉','飞书','短信']],['购物',['淘宝','天猫','京东','拼多多','闲鱼']],['刷视频、逛社区',['抖音','抖音极速版','快手','快手极速版','小红书','哔哩哔哩','微博','知乎','今日头条']],['游戏',['原神','崩坏：星穹铁道','王者荣耀','和平精英','明日方舟','鸣潮']],['付款和出行',['支付宝','美团','美团外卖','饿了么','高德地图','百度地图','铁路12306','携程','滴滴出行']],['音乐和上网',['网易云音乐','QQ音乐','百度','QQ浏览器','Chrome']],['手机自带',['桌面','设置','锁屏和通知栏']],
+const CATS=[['聊天',['微信','QQ','企业微信','钉钉','飞书','短信']],['购物',['淘宝','天猫','京东','拼多多','闲鱼']],['刷视频、逛社区',['抖音','抖音极速版','快手','快手极速版','小红书','哔哩哔哩','微博','知乎','今日头条']],['游戏',['原神','崩坏：星穹铁道','王者荣耀','和平精英','明日方舟','鸣潮']],['付款和出行',['支付宝','美团','美团外卖','饿了么','高德地图','百度地图','铁路12306','携程','滴滴出行']],['音乐和上网',['网易云音乐','QQ音乐','百度','QQ浏览器','Chrome']],['手机自带',['相册','桌面','设置','锁屏和通知栏']],
   ['自己拍的',['相机拍的','录屏']],['聊天里存的',['微信保存的','QQ保存的']],['应用里存的',['淘宝保存的','微博保存的','小红书保存的','哔哩哔哩保存的']],['下载和文件夹',['下载的','图片文件夹','影片文件夹','没有文件夹']]],CAT=new Map();CATS.forEach(c=>c[1].forEach(n=>CAT.set(n,c[0])));
 /* 认不出名字的，和总共不到 20 张的小来源，各归成一堆 */
-const pileOf=x=>x.g;function tidy(){const n=new Map();all.forEach(x=>{const q=x.c+x.s;n.set(q,(n.get(q)||0)+1)});all.forEach(x=>{x.g=!x.s?'看不出来源':CAT.has(x.s)?x.s:/^\w+(\.\w+)+$/.test(x.s)?'认不出的应用':n.get(x.c+x.s)<20?'零散的':x.s})}
+const pileOf=x=>x.g;function tidy(){const n=new Map();all.forEach(x=>{const q=x.c+x.s;n.set(q,(n.get(q)||0)+1)});all.forEach(x=>{x.g=!x.s?'看不出来源':CAT.has(x.s)?x.s:x.s==='认不出的应用'||/^\w+(\.\w+)+$/.test(x.s)?'认不出的应用':n.get(x.c+x.s)<20?'零散的':x.s})}
 const groups=()=>{const m=new Map();rest().forEach(x=>{const g=mode==='app'?pileOf(x):x.y+' 年';if(!m.has(g))m.set(g,[]);m.get(g).push(x)});const a=[...m].map(e=>({g:e[0],l:e[1].sort((p,q)=>p.t-q.t)}));return mode==='app'?a.sort((p,q)=>q.l.length-p.l.length):a.sort((p,q)=>p.l[0].t-q.l[0].t)};
-function show(v){$('v-home').classList.toggle('on',v==='home');$('v-pile').classList.toggle('on',v==='pile');$('bar-pile').hidden=v!=='pile';$('bar-home').hidden=v!=='home'||!bin.size;$('tabbar').hidden=v!=='home'||$('lists').hidden;scrollTo(0,0);lenses()}
+function show(v){$('v-home').classList.toggle('on',v==='home');$('v-pile').classList.toggle('on',v==='pile');$('bar-pile').hidden=v!=='pile';$('bar-home').hidden=v!=='home'||!bin.size;$('tabbar').hidden=v!=='home'||$('lists').hidden;scrollTo(0,0);soften();lenses()}
 function home(){skin();
   pile=null;const r=rest();$('num').textContent=' ';roll($('num').firstChild,scope,r.length);const u=document.createElement('small');u.textContent=scope==='pic'?'张图片没清':'张截图没清';$('num').appendChild(u);
   $('sub').textContent='占 '+gb(sum(r))+(keep.size?'，已留 '+fmt([...keep].filter(k=>byKey.has(k)).length)+' 张':'')+(gone.length?'，已扔 '+fmt(gone.length)+' 张':'')+(N?'':'（网页试玩，都是假图）')+(partial?'。你只允许了部分照片，数字可能偏少':'');
@@ -236,30 +238,34 @@ const RULES=[['证件',/公民身份|居民身份证|身份证号|驾驶证|行�
   ['密码',/助记词|恢复码|恢复密钥|备用验证码|激活码|序列号|兑换码|密码[:：是]?[A-Za-z0-9@#_.!-]{6,}/]];
 function idCard(t){for(const m of t.match(/\d{17}[\dXx]/g)||[]){const y=+m.slice(6,10),o=+m.slice(10,12),d=+m.slice(12,14);if(y<1900||y>2035||o<1||o>12||d<1||d>31)continue;let q=0;[7,9,10,5,8,4,2,1,6,3,7,9,10,5,8,4,2].forEach((w,i)=>q+=w*+m[i]);if('10X98765432'[q%11]===m[17].toUpperCase())return true}return false}
 function judge(text){const t=text.replace(/[ \t]/g,'').replace(/(密码|网络名称)\n/g,'$1');if(idCard(t))return '证件';for(const e of RULES)if(e[1].test(t))return e[0];return 0}
-let known=new Map(Object.entries(rd('seen',{}))),full=!!rd('full',0),canRead=N?!!(N.canRead&&N.canRead()):true,reading='',dirty=0,pace=0,t0r=0;const saveSeen=()=>{dirty=0;wr('seen',Object.fromEntries(known))};
+let known=new Map(Object.entries(rd('seen',{}))),full=!!rd('full',0),canRead=N?!!(N.canRead&&N.canRead()):true,dirty=0,pace=0;const saveSeen=()=>{dirty=0;wr('seen',Object.fromEntries(known))};
 const tagOf=x=>{const v=known.get(x.k);return typeof v==='string'?v:''},flagged=()=>all.filter(x=>x.c!=='vid'&&!keep.has(x.k)&&tagOf(x)),todoBin=()=>binned().filter(x=>x&&x.c!=='vid'&&!known.has(x.k)),shots=()=>all.filter(x=>x.c==='shot'&&!keep.has(x.k));
-/* 先看待扔箱里的；点了“开始找”再把其余截图也看一遍 */
-function pump(){if(!canRead||reading||busy||document.hidden)return;const x=todoBin()[0]||(full?shots().find(q=>!known.has(q.k)):null);if(!x){if(dirty)saveSeen();if(stale){stale=false;finder()}if(full){full=false;wr('full',0);awake();finder();if(!pile)toast('截图都看完了，找到 '+fmt(flagged().length)+' 张可能重要的')}return}
-  reading=String(x.u);t0r=performance.now();const k=x.k;readNow=(u,text)=>{if(String(u)!==reading)return;reading='';if(text===false){canRead=false;full=false;awake();finder();toast('这台手机用不了认字功能，其他功能不受影响');return}
-    const dt=performance.now()-t0r;pace=pace?pace*.9+dt*.1:dt;known.set(k,text===null?'没看清':judge(text));if(++dirty>=15)saveSeen();const now=performance.now();stale=true;if(now-drawn>400){drawn=now;stale=false;finder()}setTimeout(pump,N?20:0)};
-  if(N)N.read(String(x.u));else setTimeout(()=>readNow(x.u,x.a===0&&x.id%37===0?['转账成功','G1023次 检票口A12','密码:abc12345'][x.id%3]:''),4)}
-let readNow=null,drawn=0,stale=false;window.onRead=(u,t)=>{if(readNow)readNow(u,t)};const awake=()=>{if(N&&N.awake)N.awake(full)};
+/* 先看待扔箱里的；点了“开始找”再把其余截图也看一遍，最可能重要的来源先看。几张同时看，翻图时让一让 */
+const flying=new Map(),LANES=N&&N.lanes?N.lanes():1,FIRST=['付款和出行','聊天','手机自带','其他'],rank=x=>{const i=FIRST.indexOf(CAT.get(x.g)||'其他');return i<0?9:i};let queue=null,lastDone=0;
+function nextRead(){const b=todoBin().find(x=>!flying.has(String(x.u)));if(b)return b;if(!full)return null;if(!queue)queue=shots().filter(x=>!known.has(x.k)).sort((a,b)=>rank(b)-rank(a)||a.t-b.t);
+  while(queue.length){const x=queue.pop();if(byKey.has(x.k)&&!known.has(x.k)&&!keep.has(x.k)&&!flying.has(String(x.u)))return x}return null}
+function pump(){if(!canRead||busy||document.hidden){lastDone=0;return}
+  while(flying.size<(pile?1:LANES)){const x=nextRead();if(!x)break;const u=String(x.u);flying.set(u,x.k);if(N)N.read(u);else setTimeout(()=>onRead(u,x.a===0&&x.id%37===0?['转账成功','G1023次 检票口A12','密码:abc12345'][x.id%3]:''),4)}
+  if(flying.size)return;lastDone=0;if(dirty)saveSeen();if(stale){stale=false;finder()}if(full){full=false;queue=null;wr('full',0);awake();finder();if(!pile)toast('截图都看完了，找到 '+fmt(flagged().length)+' 张可能重要的')}}
+window.onRead=(u,text)=>{u=String(u);const k=flying.get(u);if(k===undefined)return;flying.delete(u);if(text===false){canRead=false;full=false;flying.clear();awake();finder();toast('这台手机用不了认字功能，其他功能不受影响');return}
+  const now=performance.now();if(lastDone&&!pile){const dt=now-lastDone;pace=pace?pace*.95+dt*.05:dt}lastDone=now;known.set(k,text===null?'没看清':judge(text));if(++dirty>=15)saveSeen();stale=true;if(now-drawn>400){drawn=now;stale=false;finder()}setTimeout(pump,0)};
+let drawn=0,stale=false;const awake=()=>{if(N&&N.awake)N.awake(full)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)saveSeen()}else pump()});
-const mins=n=>{const m=Math.ceil(n*(pace||900)/6e4);return m>=60?'大约 '+(m/60).toFixed(1)+' 小时':'大约 '+m+' 分钟'};
+const mins=n=>{const m=Math.ceil(n*(pace||1200/LANES)/6e4);return m>=60?'大约 '+(m/60).toFixed(1)+' 小时':'大约 '+m+' 分钟'};
 function finder(){const on=canRead&&scope==='shot',F=flagged(),S=on?shots():[],d=S.filter(x=>known.has(x.k)).length,all1=S.length&&d===S.length;$('find').hidden=!on||!S.length;$('found').hidden=!canRead||scope==='vid'||!F.length;$('help').hidden=[...$('help').children].every(e=>e.hidden);
   $('f-s').textContent=full?'正在看 '+fmt(d)+' / '+fmt(S.length)+'，还要'+mins(S.length-d):all1?'都看过了':d?'看过 '+fmt(d)+' 张，还有 '+fmt(S.length-d)+' 张':'转账、证件、车票、密码，帮你找出来留着';$('prog').hidden=!full;$('prog').firstChild.style.transform='scaleX('+(S.length?d/S.length:0)+')';$('b-find').hidden=!!all1;$('b-find').textContent=full?'暂停':d?'接着找':'开始找';
   const m=new Map();F.forEach(x=>m.set(tagOf(x),(m.get(tagOf(x))||0)+1));$('fo-t').textContent='有 '+fmt(F.length)+' 张可能很重要';$('fo-s').textContent=[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]+' '+fmt(e[1])).join('，');
   const w=canRead?todoBin().length:0;$('bin-s').textContent=w?'正在检查，还有 '+fmt(w)+' 张':'全部放回去'}
-$('b-find').onclick=()=>{full=!full;wr('full',full?1:0);awake();finder();if(full){toast('开始找了，屏幕开着、停在这个应用里就会一直看');pump()}};
+$('b-find').onclick=()=>{full=!full;wr('full',full?1:0);queue=null;lastDone=0;awake();finder();if(full){toast('开始找了，屏幕开着、停在这个应用里就会一直看');pump()}};
 /* 重要的先给人看：默认都留着，点一下才取消 */
 const REVIEW='\u0000review';let onlyBin=false;function review(b){onlyBin=b;pile=REVIEW;nextPage()}$('b-see').onclick=()=>review(false);
 const inPile=()=>{if(pile===REVIEW)return flagged().filter(x=>!onlyBin||bin.has(x.k)).sort((a,b)=>tagOf(a)<tagOf(b)?-1:tagOf(a)>tagOf(b)?1:a.t-b.t);const g=groups().find(o=>o.g===pile);return g?g.l:[]};
 function nextPage(){const l=inPile(),rv=pile===REVIEW;if(!l.length){toast(rv?'重要的都看完了':'这一堆清完了');home();return}
-  page=l.slice(0,PAGE);keepNow=new Set();const d=t=>{const x=new Date(t);return x.getFullYear()+'年'+(x.getMonth()+1)+'月'};
+  page=l.slice(0,PAGE);keepNow=new Set();if(N&&N.warm)N.warm(page.map(x=>x.u).join(','));const d=t=>{const x=new Date(t);return x.getFullYear()+'年'+(x.getMonth()+1)+'月'};
   $('p-t').textContent=rv?'这些可能很重要，先都留着':'点一下想留的';const a=d(page[0].t),b=d(page[page.length-1].t);$('p-s').textContent=rv?'一共 '+fmt(l.length)+' 张。确定不要的，点一下取消“留”':pile+'，还剩 '+fmt(l.length)+' 张。这页是'+(a===b?a:a+'到'+b);$('grid').classList.toggle('big3',rv);
   const G=$('grid');G.classList.remove('out');G.textContent='';page.forEach((x,i)=>{const e=document.createElement('button'),m=document.createElement('img');m.alt='';if(tagOf(x)){keepNow.add(x.k);e.classList.add('k');e.dataset.tag=tagOf(x)}x.ok=false;m.onload=()=>x.ok=true;m.onerror=()=>{if(!keepNow.has(x.k)){keepNow.add(x.k);e.classList.add('k');e.setAttribute('aria-pressed','true');count()}}; /* 看不到内容的先留着 */m.src=img(x);e.setAttribute('aria-label','第 '+(i+1)+' 张');e.setAttribute('aria-pressed',keepNow.has(x.k));e.style.animationDelay=(i>>2)*28+'ms';e.appendChild(m);let h=0,big=false;
     e.onpointerdown=()=>{big=false;h=setTimeout(()=>{big=true;$('zoom').firstChild.src=img(x,true);$('zoom').classList.add('on')},420)};e.onpointerup=e.onpointercancel=e.onpointerleave=()=>clearTimeout(h);e.oncontextmenu=v=>v.preventDefault();
-    e.onclick=()=>{if(moving)return;if(big){big=false;return}const on=!keepNow.has(x.k);on?keepNow.add(x.k):keepNow.delete(x.k);e.classList.toggle('k',on);e.setAttribute('aria-pressed',on);count()};G.appendChild(e)});$('b-all').hidden=rv||l.some(x=>x.c==='pic'&&x.s==='相机拍的');count();show('pile');$('bg').lastChild.style.opacity=art?1:0;if(N&&N.tint)N.tint(true);shownAt=performance.now();$('b-undo').hidden=true;count()}
+    e.onclick=()=>{if(moving)return;if(big){big=false;return}const on=!keepNow.has(x.k);on?keepNow.add(x.k):keepNow.delete(x.k);e.classList.toggle('k',on);e.setAttribute('aria-pressed',on);count()};G.appendChild(e)});$('b-all').hidden=rv||l.some(x=>x.c==='pic'&&x.s==='相机拍的');count();show('pile');if(N&&N.warm)N.warm(l.slice(PAGE,PAGE*2).map(x=>x.u).join(','));if(N&&N.tint)N.tint(true);shownAt=performance.now();$('b-undo').hidden=true;count()}
 function count(){const t=page.length-keepNow.size;$('p-n').textContent='留 '+keepNow.size+' 张，长按放大';$('b-next').classList.toggle('ok',!seen()||!t);$('b-next').textContent=!seen()?'往下看完这页':t?'其余 '+t+' 张不要':pile===REVIEW?'这些都留着':'全留，下一页'}
 const seen=()=>$('grid').getBoundingClientRect().bottom<=innerHeight-$('bar-pile').offsetHeight+24;
 addEventListener('scroll',()=>{if(pile)count()},{passive:true});

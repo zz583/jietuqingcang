@@ -13,6 +13,8 @@ import java.util.List;
 /** 在手机上认图片里的字（PP-OCRv4 模型，不联网）。只按横排文字处理，够看截图用。 */
 final class Reader {
     private static final int H = 48, MAX_W = 640, MAX_LINES = 48, BATCH = 6;
+    /** 找字的位置用小一点的图就够，认字仍用原来的大小 */
+    private static final float FIND = .6f;
     private final OrtEnvironment env = OrtEnvironment.getEnvironment();
     private final OrtSession det, rec;
     private final String[] chars;
@@ -61,7 +63,7 @@ final class Reader {
     }
 
     private List<int[]> find(int[] px, int w, int h) throws OrtException {
-        int dw = Math.max(32, Math.round(w / 32f) * 32), dh = Math.max(32, Math.round(h / 32f) * 32);
+        int dw = Math.max(32, Math.round(w * FIND / 32) * 32), dh = Math.max(32, Math.round(h * FIND / 32) * 32);
         float[] in = new float[3 * dw * dh];
         sample(px, w, h, 0, 0, w, h, dw, dh, in, 0, dw, dh);
         float[] p = new float[dw * dh];
