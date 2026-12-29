@@ -96,6 +96,8 @@ public class MainActivity extends Activity {
                 try {
                     if ("/".equals(path)) return reply("text/html", page());
                     if (path.matches("/art/[a-z-]+\\.jpg")) return reply("image/jpeg", asset(path.substring(1)));
+                    if ("/art/girl.png".equals(path)) return reply("image/png", asset("art/girl.png"));
+                    if ("/trash".equals(path)) return reply("application/json", trashed().getBytes("UTF-8"));
                     if ("/list".equals(path)) return reply("application/json", list().getBytes("UTF-8"));
                     if (path.startsWith("/thumb/")) return reply("image/jpeg", thumb(path.substring(7)));
                     if (path.startsWith("/full/")) {
@@ -208,6 +210,31 @@ public class MainActivity extends Activity {
             }
             return t;
         }
+    }
+
+    /** 系统回收站里的东西，每行：[编号, 文件名, 到期时间毫秒, 字节数] */
+    private String trashed() {
+        StringBuilder b = new StringBuilder("[");
+        for (int k = 0; k < 2; k++) {
+            boolean video = k == 1;
+            if (video && !canSeeVideos()) continue;
+            Bundle q = new Bundle();
+            q.putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY);
+            Cursor c = getContentResolver().query(video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    new String[]{"_id", "_display_name", "date_expires", "_size"}, q, null);
+            if (c == null) throw new IllegalStateException("no cursor");
+            try {
+                while (c.moveToNext()) {
+                    if (b.length() > 1) b.append(',');
+                    b.append("[\"").append(video ? "v" : "").append(c.getLong(0)).append("\",")
+                            .append(JSONObject.quote(c.getString(1) == null ? "" : c.getString(1))).append(',')
+                            .append(c.getLong(2) * 1000).append(',').append(c.getLong(3)).append(']');
+                }
+            } finally {
+                c.close();
+            }
+        }
+        return b.append(']').toString();
     }
 
     private byte[] thumb(String id) throws IOException {
@@ -362,6 +389,11 @@ public class MainActivity extends Activity {
                     else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 }
             });
+        }
+
+        @JavascriptInterface
+        public boolean hasTrash() {
+            return true;
         }
 
         @JavascriptInterface
