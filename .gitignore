@@ -1,0 +1,4 @@
+*.jks
+*.zip
+android/out/
+android/obj/

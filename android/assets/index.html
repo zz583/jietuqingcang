@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>截图清仓</title>
+<meta name="claude:search" content="截图清仓 is a phone tool for clearing thousands of old screenshots and other saved pictures, and for finding the largest videos. They are sorted into piles by app, folder or year; a person taps only the ones to keep and the rest go into a bin, then to the phone's trash. Sky-blue cartoon look with a cat living in a cardboard box. One tap can also pick out screenshots over a year old. Also: screenshot cleaner, photo cleanup, camera roll declutter. The web version uses made-up sample screenshots.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:#f3f8fc;color:#2b2745;font:16px/1.5 system-ui,"Noto Sans SC","Noto Sans CJK SC","PingFang SC",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:inherit}
+button:focus-visible{outline:3px solid #2b2745;outline-offset:2px}
+p,h1,h2{margin:0}.v{display:none;min-height:100%;max-width:720px;margin:0 auto;padding-bottom:128px}.v.on{display:block}
+.hd{position:relative;background:linear-gradient(#8fd8f8,#c9eefc);padding:20px 20px 58px;overflow:hidden;min-height:248px}
+.hd .cl{position:absolute;left:0;bottom:0;width:100%;height:120px}
+.hd .cat{position:absolute;right:10px;bottom:14px;width:150px;height:150px}
+.hd h1,.hd #num,.hd #sub{position:relative}
+h1{font-size:19px;font-weight:700}
+#num{font-size:62px;font-weight:900;line-height:1.05;letter-spacing:-2px;margin-top:8px;font-variant-numeric:tabular-nums}
+#num small{display:block;font-size:19px;letter-spacing:0;font-weight:700;line-height:1.5}
+#sub{width:calc(100% - 158px);font-size:15px;margin-top:4px}
+#scope{display:flex;margin-bottom:16px}#scope button{flex:1 1 0;background:#fff;border:2px solid #d5e3ee;border-radius:18px;padding:8px 10px;color:#5d6484;font-size:14px;line-height:1.35}#scope button+button{margin-left:8px}#scope b{display:block;font-size:18px;font-variant-numeric:tabular-nums}#scope .on{border-color:#2b2745;color:#2b2745}
+.sheet{position:relative;margin-top:-28px;background:#f3f8fc;border-radius:28px 28px 0 0;padding:20px 16px 0}
+#quick{display:flex;align-items:center;width:100%;background:#2b2745;color:#fff;border-radius:22px;padding:14px 18px;margin-bottom:18px}
+#quick b{display:block;font-size:18px}#quick span{font-size:14px;color:#cfd3ea;display:block}#quick em{margin-left:auto;flex:none;font-style:normal;font-weight:800;background:#ffd23e;color:#2b2745;border-radius:20px;padding:8px 16px}
+.tabs{display:flex;background:#e0ebf4;border-radius:24px;padding:4px;margin-bottom:16px}.tabs button{flex:1;text-align:center;border-radius:20px;font-weight:700;color:#5d6484}.tabs .on{background:#fff;color:#2b2745;box-shadow:0 1px 4px rgba(43,39,69,.16)}
+#piles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-gap:12px}
+.pile{background:#fff;border-radius:22px;padding:14px 14px 13px;box-shadow:0 2px 10px rgba(43,39,69,.07);display:block}
+.fan{position:relative;height:112px;margin-bottom:10px}
+.fan i{position:absolute;left:50%;top:6px;width:56px;height:100px;margin-left:-28px;border-radius:9px;background:#dde6ee center/cover;border:3px solid #fff;box-shadow:0 2px 7px rgba(43,39,69,.28);transform-origin:50% 100%}
+.fan i:nth-child(1){transform:translateX(-22px) rotate(-12deg)}.fan i:nth-child(2){transform:translateX(22px) rotate(12deg)}
+.pile b{font-size:16px;display:block;overflow-wrap:anywhere;line-height:1.3}.pile .n{font-size:26px;font-weight:900;line-height:1.2;font-variant-numeric:tabular-nums}.pile span{color:#5d6484;font-size:13px;display:block;white-space:pre-line}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 12px 14px;pointer-events:none}
+.bar>div{pointer-events:auto;max-width:696px;margin:0 auto;display:flex;align-items:center;padding:10px 10px 10px 18px;background:#fff;border-radius:32px;box-shadow:0 6px 26px rgba(43,39,69,.24)}
+.go{background:#dc4630;color:#fff;font-weight:700;border-radius:24px;min-height:48px;padding:0 22px;margin-left:auto;white-space:nowrap}
+.tp{position:sticky;top:0;z-index:4;background:#fff;padding:6px 16px 12px;border-radius:0 0 22px 22px;box-shadow:0 2px 12px rgba(43,39,69,.1)}.tp .r{display:flex;justify-content:space-between}.tp .r button{font-weight:700;color:#1b6d9c}.tp #b-all{color:#c23a26}
+.tp h2{font-size:22px;line-height:1.25;overflow-wrap:anywhere}#p-s{font-size:14px;color:#5d6484}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:7px;padding:12px 10px}
+#grid button{position:relative;height:0;padding-bottom:178%;overflow:hidden;border-radius:12px;background:#dde6ee}
+#grid img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:.55;pointer-events:none}
+#grid .k img{opacity:1}#grid .k{box-shadow:0 0 0 4px #ffc414}
+#grid .k::after{content:"留";position:absolute;right:5px;top:5px;width:30px;height:30px;border-radius:50%;background:#ffd23e;font-weight:800;text-align:center;line-height:30px;box-shadow:0 1px 4px rgba(43,39,69,.4)}
+#vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-gap:12px}
+.vid{position:relative;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 10px rgba(43,39,69,.07)}
+.vid .pick{display:block;width:100%}.vid .im{position:relative;display:block;height:0;padding-bottom:100%;background:#dde6ee}.vid img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.vid .tx{display:block;padding:9px 13px 12px;font-size:13px;color:#5d6484;line-height:1.45}.vid .tx b{display:block;font-size:22px;font-weight:900;color:#2b2745;line-height:1.25}
+.vid .pl{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;background:rgba(25,22,44,.72);display:flex;align-items:center;justify-content:center}.vid .pl svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+.vid.x{box-shadow:0 0 0 4px #dc4630}.vid.x img{opacity:.45}.vid.x .im::after{content:"扔";position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:#dc4630;color:#fff;font-size:18px;font-weight:800;text-align:center;line-height:40px}
+.vh{font-size:15px;color:#4b4a68;margin-bottom:14px}#v-more{display:block;margin:16px auto 0;background:#fff;border-radius:24px;padding:0 24px;font-weight:700;min-height:48px}
+.msg{padding:22px 4px}.msg p+p{margin-top:12px}.big{display:block;background:#2b2745;color:#fff;font-weight:700;border-radius:26px;min-height:52px;padding:0 28px;margin-top:20px}
+.done{text-align:center;padding:20px 0}.done svg{width:170px;height:170px}.done b{display:block;font-size:22px}
+#zoom{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(25,22,44,.93);display:none;z-index:9;align-items:center;justify-content:center}#zoom.on{display:flex}#zoom img{max-width:94%;max-height:92%;border-radius:14px}
+#ask{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(43,39,69,.5);display:none;z-index:8;align-items:flex-end}#ask.on{display:flex}
+#ask>div{position:relative;background:#fff;width:100%;max-width:720px;margin:0 auto;border-radius:28px 28px 0 0;padding:34px 20px 22px}#ask .cat{position:absolute;right:18px;top:-74px;width:104px;height:104px}#ask h2{font-size:22px;line-height:1.3}#ask p{margin:10px 0 18px;color:#4b4a68}
+#ask .r{display:flex}#ask .r button{flex:1;text-align:center;border-radius:26px;min-height:52px;font-weight:700}#a-no{background:#e6eef5}#a-yes{background:#dc4630;color:#fff;margin-left:12px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);width:max-content;max-width:88%;background:#2b2745;color:#fff;border-radius:20px;padding:10px 18px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cat" viewBox="8 14 84 80"><path d="M63,18L85,23L77,60L55,55z" fill="#ffffff" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M66.500,23.500L80.500,26.700L78,38L64,34.800z" fill="#ff9fb2"/><path d="M63,39.500L73,41.800" fill="none" stroke="#b9c4d8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M62,44.500L69,46.100" fill="none" stroke="#b9c4d8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27,48L26.500,27Q27,23.500 30.500,25.500L45,35z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M73,48L73.500,27Q73,23.500 69.500,25.500L55,35z" fill="#ffb25e" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31,38L31,31L37,35z" fill="#ffc3c3"/><path d="M69,38L69,31L63,35z" fill="#ffd9b0"/><path d="M24,50a26,20.5 0 1,0 52,0a26,20.5 0 1,0 -52,0z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M53,30.500C66,31 75,39 75,49C68,49 57,43 53,30.500z" fill="#ffb25e"/><path d="M34.9,49a4.6,6 0 1,0 9.2,0a4.6,6 0 1,0 -9.2,0z" fill="#2b2745"/><path d="M55.9,49a4.6,6 0 1,0 9.2,0a4.6,6 0 1,0 -9.2,0z" fill="#2b2745"/><path d="M39.2,46.6a1.8,2.2 0 1,0 3.6,0a1.8,2.2 0 1,0 -3.6,0z" fill="#ffffff"/><path d="M60.2,46.6a1.8,2.2 0 1,0 3.6,0a1.8,2.2 0 1,0 -3.6,0z" fill="#ffffff"/><path d="M37.2,52a1,1.2 0 1,0 2,0a1,1.2 0 1,0 -2,0z" fill="#8fb8ff"/><path d="M58.2,52a1,1.2 0 1,0 2,0a1,1.2 0 1,0 -2,0z" fill="#8fb8ff"/><path d="M28.9,56a3.6,2 0 1,0 7.2,0a3.6,2 0 1,0 -7.2,0z" fill="#ffb3b3"/><path d="M63.9,56a3.6,2 0 1,0 7.2,0a3.6,2 0 1,0 -7.2,0z" fill="#ff9d86"/><path d="M46.500,55.500Q48.500,58.500 50,55.800Q51.500,58.500 53.500,55.500" fill="none" stroke="#2b2745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,64L13,72L25,76z" fill="#c98744" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78,64L87,72L75,76z" fill="#c98744" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,64H78L75,90H25z" fill="#e8ab68" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.500,65.500H76.500L76.100,69.500H23.900z" fill="#c98744"/><path d="M45.500,65.500H54.500L54.500,77L52,75L50,77L48,75L45.500,77z" fill="#fbe3bd"/><path d="M31,68Q30,59.500 36,59.500Q42,59.500 41,68Q36,71 31,68z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M59,68Q58,59.500 64,59.500Q70,59.500 69,68Q64,71 59,68z" fill="#ffb25e" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="cat2" viewBox="8 14 84 80"><path d="M63,18L85,23L77,60L55,55z" fill="#ffffff" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M66.500,23.500L80.500,26.700L78,38L64,34.800z" fill="#ff9fb2"/><path d="M63,39.500L73,41.800" fill="none" stroke="#b9c4d8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M62,44.500L69,46.100" fill="none" stroke="#b9c4d8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27,48L26.500,27Q27,23.500 30.500,25.500L45,35z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M73,48L73.500,27Q73,23.500 69.500,25.500L55,35z" fill="#ffb25e" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31,38L31,31L37,35z" fill="#ffc3c3"/><path d="M69,38L69,31L63,35z" fill="#ffd9b0"/><path d="M24,50a26,20.5 0 1,0 52,0a26,20.5 0 1,0 -52,0z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M53,30.500C66,31 75,39 75,49C68,49 57,43 53,30.500z" fill="#ffb25e"/><path d="M34,50Q39,44 44,50" fill="none" stroke="#2b2745" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M56,50Q61,44 66,50" fill="none" stroke="#2b2745" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28.9,56a3.6,2 0 1,0 7.2,0a3.6,2 0 1,0 -7.2,0z" fill="#ffb3b3"/><path d="M63.9,56a3.6,2 0 1,0 7.2,0a3.6,2 0 1,0 -7.2,0z" fill="#ff9d86"/><path d="M46.500,55.500Q48.500,58.500 50,55.800Q51.500,58.500 53.500,55.500" fill="none" stroke="#2b2745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,64L13,72L25,76z" fill="#c98744" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78,64L87,72L75,76z" fill="#c98744" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22,64H78L75,90H25z" fill="#e8ab68" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.500,65.500H76.500L76.100,69.500H23.900z" fill="#c98744"/><path d="M45.500,65.500H54.500L54.500,77L52,75L50,77L48,75L45.500,77z" fill="#fbe3bd"/><path d="M31,68Q30,59.500 36,59.500Q42,59.500 41,68Q36,71 31,68z" fill="#fff8ee" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M59,68Q58,59.500 64,59.500Q70,59.500 69,68Q64,71 59,68z" fill="#ffb25e" stroke="#2b2745" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<main class="v" id="v-home">
+  <div class="hd"><svg class="cl" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" opacity=".45" d="M0 70C30 40 70 52 92 60C120 22 190 26 214 58C250 34 300 40 320 66C350 50 380 54 400 66V120H0z"/><path fill="#fff" opacity=".6" d="M0 96C40 72 84 80 110 90C150 66 214 70 240 92C290 74 350 78 400 98V120H0z"/></svg><svg class="cat" aria-hidden="true"><use href="#cat"/></svg><h1>截图清仓</h1><div id="num"></div><p id="sub"></p></div>
+  <div class="sheet"><div class="msg" id="need" hidden><p id="need-t"></p><button class="big" id="b-perm">允许查看照片</button></div>
+  <div id="lists"><div id="scope"><button id="s-shot">截图<b></b></button><button id="s-pic">其他图片<b></b></button><button id="s-vid">视频<b></b></button></div><button id="quick" hidden><div><b>一键挑出旧截图</b><span id="q-s"></span></div><em>挑出来</em></button><div class="tabs" id="tabs"><button id="t-app">按来源</button><button id="t-year">按年份</button></div><div id="piles"></div><div id="v-box" hidden><div id="v-need" class="msg" hidden><p>还需要你允许查看视频，才能找出占空间的大视频。</p><button class="big" id="b-vperm">允许查看视频</button></div><p class="vh" id="v-tip">最大的排在前面。点一下想扔的，没点的都不会动。</p><div id="vids"></div><button id="v-more">再看 30 个</button></div>
+  <div class="msg"><button id="b-back30" style="text-decoration:underline;font-weight:600">找回扔掉的东西</button><p id="sums" style="font-size:14px;color:#5d6484;line-height:1.7"></p></div></div></div>
+</main>
+<main class="v" id="v-pile">
+  <div class="tp"><div class="r"><button id="b-home">返回</button><button id="b-undo" hidden>撤回上一页</button><button id="b-all">整堆都扔</button></div><h2 id="p-t"></h2><p id="p-s"></p></div>
+  <div id="grid"></div>
+</main>
+<div class="bar" id="bar-home" hidden><div><button id="b-empty"><b id="bin-n"></b><br><span style="font-size:14px;text-decoration:underline">全部放回去</span></button><button class="go" id="b-toss">扔掉</button></div></div>
+<div class="bar" id="bar-pile" hidden><div><p id="p-n"></p><button class="go" id="b-next"></button></div></div>
+<div id="ask"><div><svg class="cat" aria-hidden="true"><use href="#cat"/></svg><h2 id="a-t"></h2><p id="a-p"></p><div class="r"><button id="a-no">先不</button><button id="a-yes"></button></div></div></div>
+<div id="zoom"><img alt="放大的截图"></div><div id="toast" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),N=window.Native||null,PAGE=40,BATCH=500,fmt=n=>n.toLocaleString('en-US');
+const gb=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
+let tt;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3000)};
+const APPS={'com.tencent.mm':'微信','com.tencent.mobileqq':'QQ','com.taobao.taobao':'淘宝','com.tmall.wireless':'天猫','com.jingdong.app.mall':'京东','com.xunmeng.pinduoduo':'拼多多','com.ss.android.ugc.aweme':'抖音','com.ss.android.ugc.aweme.lite':'抖音极速版','com.smile.gifmaker':'快手','com.kuaishou.nebula':'快手极速版','com.xingin.xhs':'小红书','tv.danmaku.bili':'哔哩哔哩','com.sina.weibo':'微博','com.zhihu.android':'知乎','com.eg.android.AlipayGphone':'支付宝','com.sankuai.meituan':'美团','com.sankuai.meituan.takeoutnew':'美团外卖','me.ele':'饿了么','com.autonavi.minimap':'高德地图','com.baidu.BaiduMap':'百度地图','com.MobileTicket':'铁路12306','ctrip.android.view':'携程','com.sdu.didi.psnger':'滴滴出行','com.miHoYo.Yuanshen':'原神','com.miHoYo.hkrpg':'崩坏：星穹铁道','com.tencent.tmgp.sgame':'王者荣耀','com.tencent.tmgp.pubgmhd':'和平精英','com.hypergryph.arknights':'明日方舟','com.kurogame.mingchao':'鸣潮','com.netease.cloudmusic':'网易云音乐','com.tencent.qqmusic':'QQ音乐','com.taobao.idlefish':'闲鱼','com.baidu.searchbox':'百度','com.tencent.mtt':'QQ浏览器','com.tencent.wework':'企业微信','com.alibaba.android.rimet':'钉钉','com.ss.android.lark':'飞书','com.ss.android.article.news':'今日头条','com.miui.home':'桌面','com.huawei.android.launcher':'桌面','com.android.chrome':'Chrome','com.android.mms':'短信','com.android.settings':'设置','com.android.systemui':'锁屏和通知栏'};
+/* 不少手机会把当时打开的应用写进截图文件名 */
+function source(n){const b=n.replace(/\.\w{3,4}$/,'');let m=b.match(/[_-]([A-Za-z]\w*(?:\.\w+)+)$/);if(m)return APPS[m[1]]||m[1];
+  m=b.match(/^Screenshot_\d{8}[_-]\d{6}_(.+)$/);if(m&&!/^\d+$/.test(m[1]))return m[1];return ''}
+/* 其他图片按所在文件夹分堆 */
+const DIRS={screenrecorder:'录屏',screenrecords:'录屏',screenrecord:'录屏','screen recordings':'录屏',movies:'影片文件夹',camera:'相机拍的',weixin:'微信保存的',wechat:'微信保存的',micromsg:'微信保存的',qq_images:'QQ保存的',tencent:'QQ保存的',download:'下载的',downloads:'下载的',pictures:'图片文件夹',dcim:'相机拍的','100andro':'相机拍的',taobao:'淘宝保存的',weibo:'微博保存的',xhs:'小红书保存的',bili:'哔哩哔哩保存的'};
+const folder=f=>DIRS[String(f||'').toLowerCase()]||f||'没有文件夹';
+let all=[],byKey=new Map(),mode='app',scope='shot',pile=null,page=[],keepNow=new Set(),busy=false,partial=false;
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let keep=new Set(rd('keep',[])),bin=new Set(rd('bin',[])),gone=rd('gone',[]);
+const store=()=>{wr('keep',[...keep]);wr('bin',[...bin]);wr('gone',gone)};
+const left=()=>all.filter(x=>!keep.has(x.k)&&!bin.has(x.k)),rest=()=>left().filter(x=>x.c===scope),unit=l=>l.some(x=>x&&x.c==='vid')?' 个':' 张', sum=a=>a.reduce((s,x)=>s+x.z,0);
+
+/* ---- 网页试玩用的假截图 ---- */
+const FAKE=[['微信',7420,'#ededed','#95ec69'],['拼多多',3980,'#fff','#e02e24'],['淘宝',3110,'#fff5ee','#ff5000'],['抖音',2650,'#161823','#fe2c55'],['小红书',2240,'#fff','#ff2442'],['哔哩哔哩',1530,'#fff','#fb7299'],['原神',1120,'#33435c','#d3bc8e'],['',1050,'#dfe7ee','#6d7f8f'],['相机拍的',5200,'#fff','#fff',1],['微信保存的',4300,'#fff','#95ec69',1],['下载的',1900,'#dfe7ee','#6d7f8f',1],['相机拍的',640,'#fff','#fff',1,'vid'],['录屏',210,'#161823','#fe2c55',1,'vid']];
+function fakeList(){let z=5,id=1;const r=()=>(z=(z*16807)%2147483647)/2147483647,o=[],now=Date.now();FAKE.forEach((f,a)=>{for(let i=0;i<f[1];i++)o.push([id++,'',Math.round(now-Math.pow(r(),.8)*6*31536e6),f[5]?Math.round(8e6+Math.pow(r(),7)*3.2e9):Math.round(3e5+r()*9e5),0,a,'',f[5]?Math.round(8e3+r()*4e5):0])});return o}
+function fakeImg(x){const f=FAKE[x.a],d=f[2]<'#5'?'#ffffff30':'#00000018';let z=x.id*7919%2147483647;const r=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<3;i++)r();let s='';
+  if(x.a===8||x.a===9||x.a===11){const h=180+r()*50,g=r()*360;s=`<rect width="100" height="178" fill="hsl(${h},60%,78%)"/><circle cx="${20+r()*60}" cy="${30+r()*20}" r="${7+r()*8}" fill="#fff3c4"/><path d="M0 ${100+r()*20}Q${20+r()*20} ${60+r()*25} 55 ${98+r()*12}T100 ${90+r()*16}V178H0z" fill="hsl(${g},32%,55%)"/><path d="M0 ${130+r()*15}Q50 ${108+r()*20} 100 ${132+r()*12}V178H0z" fill="hsl(${g+30},36%,40%)"/>`}
+  else if(x.a===0)for(let y=22,i=0;y<165;i++){const h=10+r()*24,w=25+r()*36,m=r()>.5;s+=`<rect x="${m?92-w:8}" y="${y}" width="${w}" height="${h}" rx="3" fill="${m?f[3]:'#fff'}"/>`;y+=h+7}
+  else if(x.a===3||x.a===6||x.a===12){const h=r()*360;s=`<rect width="100" height="178" fill="hsl(${h},35%,${x.a===3?28:58}%)"/><circle cx="${25+r()*50}" cy="${50+r()*50}" r="${18+r()*26}" fill="hsl(${h+50},55%,62%)"/><path d="M0 ${130+r()*20}L${30+r()*30} ${95+r()*20}L100 140V178H0z" fill="hsl(${h+20},35%,25%)"/><circle cx="90" cy="110" r="5" fill="${f[3]}"/>`}
+  else{for(let i=0;i<4;i++){const h=r()*360,X=i%2*47+5,Y=(i>>1)*74+24;s+=`<rect x="${X}" y="${Y}" width="43" height="${40+r()*10}" rx="3" fill="hsl(${h},45%,70%)"/><rect x="${X}" y="${Y+54}" width="${20+r()*22}" height="4" fill="${d}"/><rect x="${X}" y="${Y+61}" width="16" height="6" fill="${f[3]}"/>`}}
+  return'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 178"><rect width="100" height="178" fill="${f[2]}"/>${s}${f[4]?'':`<rect width="100" height="14" fill="${f[3]}"/>`}</svg>`)}
+const img=(x,big)=>N?(big?'/full/':'/thumb/')+x.u:fakeImg(x);
+
+/* ---- 读取 ---- */
+let fake=null,favs=0;
+async function load(){
+  let rows;if(N){const r=await fetch('/list?'+Date.now());rows=await r.json();if(!Array.isArray(rows))throw new Error('list')}else rows=fake||(fake=fakeList());
+  favs=rows.filter(r=>r[4]).length;all=rows.filter(r=>!r[4]).map(r=>({id:r[0],k:r[0]+'_'+r[2],t:r[2],z:r[3],a:r[5],d:r[7]||0,c:N?(r.length>7?'vid':r[5]?'shot':'pic'):FAKE[r[5]][5]||(FAKE[r[5]][4]?'pic':'shot'),u:(N?r.length>7:FAKE[r[5]][5])?'v'+r[0]:r[0],s:N?(r[5]?source(r[1]):folder(r[6])):FAKE[r[5]][0],y:new Date(r[2]).getFullYear()}));
+  byKey=new Map(all.map(x=>[x.k,x]));bin=new Set([...bin].filter(k=>byKey.has(k)));
+}
+async function start(){
+  const st=N?N.access():2;partial=st===1;$('need').hidden=st!==0;$('lists').hidden=st===0;
+  if(st===0){$('num').textContent='';$('sub').textContent='先看看你攒了多少截图';$('need-t').textContent='需要你允许查看照片，才能找出截图。这个应用没有联网权限，照片传不出去。';show('home');return}
+  $('sub').textContent='正在数图片…';show('home');
+  try{await load();home()}catch(e){$('num').textContent='';$('sub').textContent='读取相册失败，关掉应用再打开试试'}
+}
+const groups=()=>{const m=new Map();rest().forEach(x=>{const g=mode==='app'?(x.s||'看不出来源'):x.y+' 年';if(!m.has(g))m.set(g,[]);m.get(g).push(x)});const a=[...m].map(e=>({g:e[0],l:e[1].sort((p,q)=>p.t-q.t)}));return mode==='app'?a.sort((p,q)=>q.l.length-p.l.length):a.sort((p,q)=>p.l[0].t-q.l[0].t)};
+function show(v){$('v-home').classList.toggle('on',v==='home');$('v-pile').classList.toggle('on',v==='pile');$('bar-pile').hidden=v!=='pile';$('bar-home').hidden=v!=='home'||!bin.size;scrollTo(0,0)}
+function home(){
+  pile=null;const r=rest();$('num').textContent=fmt(r.length);const u=document.createElement('small');u.textContent=scope==='pic'?'张图片没清':'张截图没清';$('num').appendChild(u);
+  $('sub').textContent='占 '+gb(sum(r))+(keep.size?'，已留 '+fmt([...keep].filter(k=>byKey.has(k)).length)+' 张':'')+(gone.length?'，已扔 '+fmt(gone.length)+' 张':'')+(N?'':'（网页试玩，都是假图）')+(partial?'。你只允许了部分照片，数字可能偏少':'');
+  $('t-app').classList.toggle('on',mode==='app');$('t-year').classList.toggle('on',mode==='year');
+  const L=left();$('s-shot').lastChild.textContent=fmt(L.filter(x=>x.c==='shot').length);$('s-pic').lastChild.textContent=fmt(L.filter(x=>x.c==='pic').length);$('s-shot').classList.toggle('on',scope==='shot');$('s-pic').classList.toggle('on',scope==='pic');$('t-app').textContent=scope==='pic'?'按文件夹':'按来源';$('s-vid').classList.toggle('on',scope==='vid');const V=scope==='vid',va=!N||N.videoAccess();$('s-vid').lastChild.textContent=va?fmt(L.filter(x=>x.c==='vid').length):'点开';$('tabs').hidden=$('piles').hidden=V;$('v-box').hidden=!V;if(V){videos(va);bar();show('home');return}
+  const P=$('piles');P.textContent='';groups().forEach(o=>{const b=document.createElement('button');b.className='pile';const f=document.createElement('div');f.className='fan';[0,.5,.99].forEach(q=>{const i=document.createElement('i');i.style.backgroundImage='url("'+img(o.l[Math.floor(o.l.length*q)])+'")';f.appendChild(i)});
+    const d=document.createElement('div'),t=document.createElement('b'),s=document.createElement('span');t.textContent=o.g;const old=o.l.filter(x=>x.t<Date.now()-31536e6).length;s.textContent=gb(sum(o.l))+(old?'\n'+fmt(old)+' 张超过一年':'');d.append(t,s);
+    const n=document.createElement('div');n.className='n';n.textContent=fmt(o.l.length);d.textContent='';d.append(t,n,s);b.append(f,d);b.onclick=()=>{pile=o.g;nextPage()};P.appendChild(b)});
+  if(!r.length){P.innerHTML='<div class="done" style="grid-column:1/-1"><svg aria-hidden="true"><use href="#cat2"/></svg><b>这里都清完了，小猫吃饱了</b></div>'}
+  bar();const q=scope==='shot'?oldOnes().length:0;$('quick').hidden=!q;$('q-s').textContent=fmt(q)+' 张，都超过一年了';show('home')}
+/* 一键挑旧截图：只挑认得出来源的；聊天、付款、短信、车票和认不出来的一律不动 */
+const SAFE=['微信','企业微信','QQ','钉钉','飞书','短信','支付宝','铁路12306','携程','设置'],EASY=new Set(Object.keys(APPS).map(k=>APPS[k]).filter(n=>SAFE.indexOf(n)<0));
+const oldOnes=()=>rest().filter(x=>EASY.has(x.s)&&x.t<Date.now()-31536e6);
+$('quick').onclick=()=>{const l=oldOnes(),m=new Map();l.forEach(x=>m.set(x.s,(m.get(x.s)||0)+1));const top=[...m].sort((a,b)=>b[1]-a[1]);
+  ask('把 '+fmt(l.length)+' 张旧截图放进待扔箱？','都是一年以前的：'+top.slice(0,4).map(e=>e[0]+' '+fmt(e[1])+' 张').join('、')+(top.length>4?'，还有另外 '+(top.length-4)+' 个来源':'')+'。聊天、付款、短信、车票和认不出来源的都不动。你没看过的也在里面，现在还不会真的删除。','放进待扔箱',()=>{l.forEach(x=>bin.add(x.k));store();home();toast('放好了，点“扔掉”才会真的扔')})};
+const binned=()=>[...bin].map(k=>byKey.get(k));
+function sums(){const L=left(),n=c=>L.filter(x=>x.c===c).length,k=[...keep].filter(q=>byKey.has(q)).length,va=!N||N.videoAccess();
+  $('sums').textContent='对一下数：截图 '+fmt(n('shot'))+'，其他图片 '+fmt(n('pic'))+(va?'，视频 '+fmt(n('vid')):'')+'，已留 '+fmt(k)+'，待扔 '+fmt(bin.size)+'，收藏 '+fmt(favs)+'。一共 '+fmt(all.length+favs)+' 个'+(va?'':'，还没算视频')+'。'}
+function bar(){sums();const l=binned();$('bin-n').textContent='待扔 '+fmt(l.length)+unit(l)+'，'+gb(sum(l));$('b-back30').hidden=!gone.length;$('bar-home').hidden=!bin.size}
+/* ---- 视频：大的在前，点想扔的；没点的不动 ---- */
+let vShown=30;const span=ms=>{const t=Math.round(ms/1000),m=Math.floor(t/60);return m>=60?Math.floor(m/60)+' 小时 '+m%60+' 分':m?m+' 分 '+t%60+' 秒':t+' 秒'};
+function videos(ok){const l=all.filter(x=>x.c==='vid').sort((a,b)=>b.z-a.z),n=l.length;$('quick').hidden=true;$('v-need').hidden=ok;$('v-tip').hidden=!ok||!n;
+  $('num').textContent=ok?gb(sum(l)):'视频';const u=document.createElement('small');u.textContent=ok?'被 '+fmt(n)+' 个视频占着':'还没看过';$('num').appendChild(u);
+  const ten=sum(l.slice(0,10));$('sub').textContent=(n>10?'最大的 10 个就占 '+gb(ten):'')+(N?'':'（网页试玩，都是假视频）');
+  const B=$('vids');B.textContent='';l.slice(0,vShown).forEach(x=>{const c=document.createElement('div'),b=document.createElement('button'),im=document.createElement('span'),m=document.createElement('img'),t=document.createElement('span'),z=document.createElement('b'),p=document.createElement('button');
+    c.className='vid';b.className='pick';im.className='im';t.className='tx';p.className='pl';m.alt='';m.loading='lazy';m.src=img(x);z.textContent=gb(x.z);const d=new Date(x.t);t.append(z,(x.d?span(x.d)+'，':'')+d.getFullYear()+'年'+(d.getMonth()+1)+'月',document.createElement('br'),x.s);im.appendChild(m);b.append(im,t);
+    const mark=()=>{const on=bin.has(x.k);c.classList.toggle('x',on);b.setAttribute('aria-pressed',on)};mark();b.setAttribute('aria-label','扔掉这个 '+gb(x.z)+' 的视频');b.onclick=()=>{if(busy)return;bin.has(x.k)?bin.delete(x.k):bin.add(x.k);store();mark();bar();$('s-vid').lastChild.textContent=fmt(rest().length)};
+    p.setAttribute('aria-label','播放');p.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg>';p.onclick=()=>{if(!N)toast('网页里是假视频，手机上会用播放器打开');else if(!N.play(x.id))toast('没有找到能播放的应用')};c.append(b,p);B.appendChild(c)});
+  $('v-more').hidden=n<=vShown;if(ok&&!n)B.innerHTML='<p>没有找到视频。</p>'}
+$('v-more').onclick=()=>{const y=scrollY;vShown+=30;videos(true);scrollTo(0,y)};$('b-vperm').onclick=()=>N.askVideo();
+const inPile=()=>{const g=groups().find(o=>o.g===pile);return g?g.l:[]};
+function nextPage(){const l=inPile();if(!l.length){toast('这一堆清完了');home();return}
+  page=l.slice(0,PAGE);keepNow=new Set();const d=t=>{const x=new Date(t);return x.getFullYear()+'年'+(x.getMonth()+1)+'月'};
+  $('p-t').textContent='点一下想留的';const a=d(page[0].t),b=d(page[page.length-1].t);$('p-s').textContent=pile+'，还剩 '+fmt(l.length)+' 张。这页是'+(a===b?a:a+'到'+b);
+  const G=$('grid');G.textContent='';page.forEach((x,i)=>{const e=document.createElement('button'),m=document.createElement('img');m.alt='';x.ok=false;m.onload=()=>x.ok=true;m.onerror=()=>{if(!keepNow.has(x.k)){keepNow.add(x.k);e.classList.add('k');e.setAttribute('aria-pressed','true');count()}}; /* 看不到内容的先留着 */m.src=img(x);e.setAttribute('aria-label','第 '+(i+1)+' 张');e.setAttribute('aria-pressed','false');e.appendChild(m);let h=0,big=false;
+    e.onpointerdown=()=>{big=false;h=setTimeout(()=>{big=true;$('zoom').firstChild.src=img(x,true);$('zoom').classList.add('on')},420)};e.onpointerup=e.onpointercancel=e.onpointerleave=()=>clearTimeout(h);e.oncontextmenu=v=>v.preventDefault();
+    e.onclick=()=>{if(big){big=false;return}const on=!keepNow.has(x.k);on?keepNow.add(x.k):keepNow.delete(x.k);e.classList.toggle('k',on);e.setAttribute('aria-pressed',on);count()};G.appendChild(e)});$('b-all').hidden=l.some(x=>x.c==='pic'&&x.s==='相机拍的');count();show('pile');shownAt=performance.now();$('b-undo').hidden=true;count()}
+function count(){const t=page.length-keepNow.size;$('p-n').textContent='留 '+keepNow.size+' 张（长按可放大）';$('b-next').textContent=!seen()?'往下看完这页':t?'其余 '+t+' 张不要':'全留，下一页'}
+const seen=()=>$('grid').getBoundingClientRect().bottom<=innerHeight-$('bar-pile').offsetHeight+24;
+addEventListener('scroll',()=>{if(pile)count()},{passive:true});
+$('b-next').onclick=()=>{if(performance.now()-shownAt<700)return;if(!seen()){scrollBy({top:innerHeight*.62,behavior:'smooth'});return}
+  const wait=page.filter(x=>!x.ok&&!keepNow.has(x.k)).length;if(wait){toast('还有 '+wait+' 张没显示出来，先不扔');page=page.filter(x=>x.ok||keepNow.has(x.k));if(!page.length)return}prevPage=page.map(x=>x.k);page.forEach(x=>(keepNow.has(x.k)?keep:bin).add(x.k));store();nextPage();$('b-undo').hidden=!pile};
+$('b-undo').onclick=()=>{prevPage.forEach(k=>{keep.delete(k);bin.delete(k)});store();nextPage();toast('上一页放回来了')};
+let prevPage=[],shownAt=0;let yes=null;function ask(t,p,y,fn){$('a-t').textContent=t;$('a-p').textContent=p;$('a-yes').textContent=y;yes=fn;$('ask').classList.add('on')}
+$('a-no').onclick=()=>$('ask').classList.remove('on');$('a-yes').onclick=()=>{$('ask').classList.remove('on');yes()};
+$('b-all').onclick=()=>{const l=inPile().filter(x=>!keepNow.has(x.k));ask('整堆 '+fmt(l.length)+' 张都不要？','你没看过的也会一起放进待扔箱'+(keepNow.size?'，这页点过“留”的除外':'')+'。现在还不会真的删除。','放进待扔箱',()=>{keepNow.forEach(k=>keep.add(k));l.forEach(x=>bin.add(x.k));store();home()})};
+$('b-empty').onclick=()=>{bin.clear();store();home();toast('都放回去了')};
+/* ---- 真正扔掉：交给手机系统，每批都要系统弹窗确认 ---- */
+let done=null;window.onTrash=ok=>{const d=done;done=null;if(d)d(ok)};
+const send=(ids,restore)=>new Promise(y=>{if(!N){if(restore)y(true);else setTimeout(()=>y(true),200);return}done=y;if(!N.trash(ids.join(','),!!restore)){done=null;y(false)}});
+$('b-toss').onclick=()=>{const l=[...bin],n=Math.ceil(l.length/BATCH);ask('扔掉 '+fmt(l.length)+unit(binned())+(binned().some(x=>x.c!=='vid')?binned().some(x=>x.c==='vid')?'图片和视频？':'图片？':'视频？'),(N?'手机会再弹 '+n+' 次确认，每次最多 '+BATCH+' 个。':'')+'会先进手机的回收站，30 天内能在这里找回，之后才真正删除并腾出空间。如果相册开了云同步，云端可能也会一起删。','扔掉',async()=>{
+  if(busy)return;busy=true;let n=0;try{for(let i=0;i<l.length;i+=BATCH){const part=l.slice(i,i+BATCH);const ok=await send(part.map(k=>byKey.get(k).u),false);
+    if(!N&&ok){const s=new Set(part);fake=fake.filter(r=>!s.has(r[0]+'_'+r[2]));}
+    const names=new Map(part.map(k=>[k,byKey.get(k)]));await load();part.forEach(k=>{if(!byKey.has(k)){n++;gone.push([names.get(k).u,Date.now()]);bin.delete(k)}});store();if(!ok)break}
+    home();toast(n?'已扔掉 '+fmt(n)+' 个'+(bin.size?'，还有 '+fmt(bin.size)+' 个没扔':''):'什么都没有扔掉')}catch(e){home();toast('出错了，已停下来')}busy=false})};
+$('b-back30').onclick=()=>{gone=gone.filter(g=>Date.now()-g[1]<30*864e5);store();if(!gone.length){home();toast('没有还能找回的');return}const last=gone.slice(-BATCH);ask('找回最近扔掉的 '+last.length+' 个？','一次最多找回 '+BATCH+' 个，从最近扔的开始。','找回来',async()=>{if(busy)return;busy=true;
+  if(!N){toast('网页试玩里没有真的删除，刷新就能重来');busy=false;return}
+  const ok=await send(last.map(g=>g[0]),true);try{await load()}catch(e){}const have=new Set(all.map(x=>x.u)),n=last.filter(g=>have.has(g[0])).length;gone=gone.filter(g=>!have.has(g[0]));store();home();toast(n?'找回了 '+n+' 个':ok?'没有找回，可能已经被清空了':'没有找回');busy=false})};
+$('b-home').onclick=home;$('s-shot').onclick=()=>{scope='shot';home()};$('s-pic').onclick=()=>{scope='pic';home()};$('s-vid').onclick=()=>{scope='vid';vShown=30;home()};$('t-app').onclick=()=>{mode='app';home()};$('t-year').onclick=()=>{mode='year';home()};$('b-perm').onclick=()=>N.ask();window.onAccess=start;
+$('zoom').onclick=()=>$('zoom').classList.remove('on');
+window.onBack=()=>{if(busy)return true;if($('zoom').classList.contains('on')){$('zoom').classList.remove('on');return true}if($('ask').classList.contains('on')){$('a-no').click();return true}if($('v-pile').classList.contains('on')){home();return true}return false};
+if(!N){keep.clear();bin.clear();gone=[]}
+start().then(()=>window.ready=true);
+}
+</script></body></html>
